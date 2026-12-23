@@ -1,6 +1,28 @@
 # CardCraft Studio
 A block coding editor for the M5Stack Cardputer. Make a game or app and download a `.bin`.
 
+# Decription
+CardCraft Studio
+
+Make games, apps and music players for your M5Stack Cardputer by snapping blocks together.
+
+CardCraft Studio is a Scratch-inspired editor that runs in your browser. Design your project, try it in the preview, then put it on your Cardputer.
+
+Features
+
+🧩 Drag-and-drop block coding
+🎨 A paint editor and image import for sprites and backdrops
+📊 Variables and lists you can show on screen
+🎵 Built-in sounds, plus MP3 and WAV playback from the SD card
+⚡ USB flashing from Chrome or Edge
+📦 Export as .bin or UIFlow2 .py, and save projects as .ccsp
+
+Craft OS
+Craft OS is the companion system for your Cardputer. Open .ccsp projects and play music from the SD card, or add new files over Wi-Fi.
+
+Status
+This project is experimental and still being tested on real hardware. Some features work only with certain export types.
+
 ## Use
 Open `index.html` in Chrome or Edge. Press **Build .bin**, then install it with M5Launcher, or flash the USB version at `0x0`.
 
