@@ -18,3 +18,6 @@ Scratch-style block coding for the M5Stack Cardputer. Make games and apps in you
 
 ## Status
 Experimental: not yet tested on hardware. Firmware source is in `firmware/`.
+
+## Download
+`CraftOS.bin` is the ready-made Craft OS. Flash it at address `0x0`.
