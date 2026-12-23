@@ -1,41 +1,86 @@
 # CardCraft Studio
-A block coding editor for the M5Stack Cardputer. Make a game or app and download a `.bin`.
 
-# Decription
-CardCraft Studio
+Make games and apps for the M5Stack Cardputer by snapping blocks together, like in Scratch. Build in your browser, try it in the preview, then run it on your Cardputer.
 
-Make games, apps and music players for your M5Stack Cardputer by snapping blocks together.
+> **Experimental:** not yet fully tested on real hardware.
 
-CardCraft Studio is a Scratch-inspired editor that runs in your browser. Design your project, try it in the preview, then put it on your Cardputer.
+## What you need
+- An M5Stack Cardputer (motion blocks need the ADV)
+- A computer with Chrome or Edge
+- A USB data cable
+- A FAT32 SD card for Craft OS, songs and pictures
+- Internet for flashing from the browser
 
-Features
+## Make your first project
+1. Open `index.html`.
+2. Drag blocks into the workspace. Start with **when green flag clicked**.
+3. Press **Run** to try it in the preview.
+4. Press **Save .ccsp** to keep your project. **Open** loads it again.
 
-🧩 Drag-and-drop block coding
-🎨 A paint editor and image import for sprites and backdrops
-📊 Variables and lists you can show on screen
-🎵 Built-in sounds, plus MP3 and WAV playback from the SD card
-⚡ USB flashing from Chrome or Edge
-📦 Export as .bin or UIFlow2 .py, and save projects as .ccsp
+You can also pick a starting point from **Examples**.
 
-Craft OS
-Craft OS is the companion system for your Cardputer. Open .ccsp projects and play music from the SD card, or add new files over Wi-Fi.
+## Sprites and backdrops
+- **+ Sprite** adds a sprite and **✕** deletes it.
+- **Edit look** lets you paint or import costumes and backdrops.
+- Set x, y, size and direction under the preview.
+- x runs from -240 to 240 and y from -180 to 180. The middle is 0, 0.
 
-Status
-This project is experimental and still being tested on real hardware. Some features work only with certain export types.
+## Variables and lists
+Variables and lists appear as boxes on the screen. Drag them where you want in the preview, or use the show and hide blocks.
 
-## Use
-Open `index.html` in Chrome or Edge. Press **Build .bin**, then install it with M5Launcher, or flash the USB version at `0x0`.
+## Sounds
+Type one of these into a play sound block:
+`coin`, `jump`, `laser`, `hit`, `win`, `lose`, `powerup`, `alarm`, `click`
 
-Projects are saved as `.ccsp` (CardCraft Studio Project).
+For your own music, type a filename such as `song.mp3` and put the file in the `CraftOS` folder. **Sounds** converts other audio, such as OGG, to WAV. SD card sounds don't play in the preview.
 
-## Source
-`firmware/rt.ino` is the on-device player (Arduino ESP32 3.0.7, board M5Cardputer, Huge APP partition).
-Libraries: M5Cardputer, M5Unified, M5GFX, ArduinoJson 7, ESP8266Audio.
+## Put it on your Cardputer
 
-## Status
-Experimental. The firmware compiles but has not been tested on hardware.
+### Flash over USB
+Plug in the Cardputer, press **⚡ Flash** and choose:
+- **Install Craft OS**
+- **Flash this project** to run your app on its own
+- **Flash chosen .bin** to install any Cardputer `.bin`
 
-## Flash and Craft OS
-Press **⚡ Flash** to install over USB (needs internet for the flashing library).
-**Craft OS** lists `.ccsp`, `.mp3` and `.wav` files on the SD card. `;` / `.` move, Enter opens, `` ` `` returns to the menu.
-Press `W` for web import: join Wi-Fi `CardCraft` (password `cardcraft`) and open `192.168.4.1`.
+Flashing replaces what's on the device. If it won't connect, hold **G0** while plugging it in.
+
+### Manual download
+- **Craft OS .bin** or **Project .bin:** flash at address `0x0`, or try installing with M5Launcher
+- **UIFlow2 .py:** for UIFlow2. It handles green-flag scripts, basic logic, screen drawing and sounds, but not sprites or lists. Songs must be WAV.
+
+## Craft OS
+1. Install Craft OS.
+2. Make a folder called `CraftOS` on your SD card.
+3. Copy your `.ccsp` projects into it.
+4. Insert the card and turn on the Cardputer.
+
+Your apps are listed on the home screen, with **Settings** at the bottom.
+
+| Key | Action |
+|---|---|
+| `;` | Up |
+| `.` | Down |
+| `/` or Enter | Open |
+| `,` | Back |
+| `` ` `` | Leave an app |
+| G0 | Rotate the screen while an app runs |
+
+You don't need to hold Fn. If an app uses the G0 block, G0 won't rotate the screen.
+
+### Settings
+- **Wi-Fi network:** pick your network and type the password. It's saved for next time.
+- **Upload over my Wi-Fi:** open the address shown on the Cardputer from a device on the same network.
+- **Upload with hotspot:** join `CraftOS` (password `craftos123`), then open the address shown.
+- **Volume, Brightness and About**
+
+## Not supported yet
+Clones, pen blocks, gliding, pointing towards a sprite, custom blocks and the backdrop-switch event.
+
+## Troubleshooting
+- **App won't open:** save it again as `.ccsp` in the latest Studio.
+- **No apps listed:** check the folder name and that the card is FAT32.
+- **Song won't play:** check that the filename matches exactly.
+- **App fails with big pictures:** use smaller images or fewer of them.
+
+## For developers
+The device firmware is in `firmware/rt.ino`. It uses Arduino ESP32 3.0.7, the M5Cardputer board and the Huge APP partition, with M5Cardputer, M5Unified, M5GFX, ArduinoJson 7 and ESP8266Audio.
