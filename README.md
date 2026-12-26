@@ -21,3 +21,8 @@ Experimental: not yet tested on hardware. Firmware source is in `firmware/`.
 
 ## Download
 `CraftOS.bin` is the ready-made Craft OS. Flash it at address `0x0`.
+
+## New
+- Sprite library, Scratch-style variable and list boxes
+- Imported sounds are compressed (8 kHz mono) and built into the project `.bin`, about 100 seconds in total
+- The Craft OS web page can upload, rename and delete apps

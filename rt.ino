@@ -15,7 +15,7 @@
 #include <SD.h>
 #include <vector>
 #include <map>
-#define CAP 196608
+#define CAP 1048576
 #define KEYCOL TFT_MAGENTA
 // patched by the web app: marker followed by the project JSON
 static const char PROG[CAP] __attribute__((used))="@@CARDPROG@@";
@@ -41,6 +41,7 @@ M5Canvas cv(&M5Cardputer.Display); int base=1; bool restart=false,sdOk=false;
 void canvas(){cv.deleteSprite();cv.setColorDepth(8);cv.createSprite(M5Cardputer.Display.width(),M5Cardputer.Display.height());cv.fillScreen(KEYCOL);
  frame.deleteSprite();frame.setColorDepth(16);frame.createSprite(cv.width(),cv.height());dirty=true;}
 void rotate(int quarter){M5Cardputer.Display.setRotation((base+quarter)&3);M5Cardputer.Display.fillScreen(0);float s=cv.getTextSizeX();canvas();cv.setTextSize(s);}
+bool osMode=false;
 struct Note{int f,ms;};
 std::vector<Note> notes; size_t noteAt=0; uint32_t noteEnd=0; int volume=50;
 int sfx(String n){n.toLowerCase();
@@ -74,7 +75,8 @@ void monitors(){
    frame.fillRoundRect(m.x+a,m.y+1,b,11,2,frame.color565(255,140,26));frame.setTextColor(0xFFFF);frame.setCursor(m.x+a+3,m.y+3);frame.print(v);}
   else{auto&l=lists[m.name];int rows=min((int)l.size(),8);frame.fillRoundRect(m.x,m.y,88,24+rows*10,3,frame.color565(225,230,240));
    frame.setTextColor(0);frame.setCursor(m.x+3,m.y+3);frame.print(m.name.substring(0,13));
-   for(int i=0;i<rows;i++){frame.setCursor(m.x+3,m.y+14+i*10);frame.print(String(i+1)+" "+l[i].substring(0,11));}
+   for(int i=0;i<rows;i++){frame.fillRoundRect(m.x+13,m.y+13+i*10,73,9,2,frame.color565(255,102,26));frame.setTextColor(0);frame.setCursor(m.x+3,m.y+14+i*10);frame.print(i+1);frame.setTextColor(0xFFFF);frame.setCursor(m.x+16,m.y+14+i*10);frame.print(l[i].substring(0,11));}
+   frame.setTextColor(0);
    frame.setCursor(m.x+3,m.y+14+rows*10);frame.print("length "+String(l.size()));}
  }
 }
@@ -169,6 +171,8 @@ V ev(J x,Th*t){
 }
 bool isExt(String n,const char*e);
 int at(const String&s,int n){if(s=="last")return n-1;if(s=="random"||s=="any")return n?random(n):-1;return (int)s.toInt()-1;}
+bool playClip(const String&n){const char* volatile vp=PROG;const char*p=vp;p+=strlen(p)+1;
+ while(*p){const char*name=p;p+=strlen(p)+1;uint32_t len;memcpy(&len,p,4);p+=4;if(n==name){M5Cardputer.Speaker.playWav((const uint8_t*)p,len,1,0,true);return true;}p+=len;}return false;}
 bool run(J list,Th*t){
   auto&L=cv;
   for(J b:list.as<JsonArrayConst>()){
@@ -238,6 +242,8 @@ bool run(J list,Th*t){
     else if(o=="cardputer_stop_file")stopFile();
     else if(o=="looks_say"||o=="looks_think"){me.say=S("MESSAGE");dirty=true;}
     else if(o=="looks_sayforsecs"||o=="looks_thinkforsecs"){me.say=S("MESSAGE");dirty=true;if(!nap(t,max(0.0,N("SECS"))*1000))return false;me.say="";dirty=true;}
+    else if(!osMode&&(o=="sound_play"||o=="sound_playuntildone")&&playClip(S("SOUND"))){
+      if(o=="sound_playuntildone")while(M5Cardputer.Speaker.isPlaying(0))if(!nap(t,20))return false;}
     else if((o=="sound_play"||o=="sound_playuntildone")&&(isExt(S("SOUND"),".mp3")||isExt(S("SOUND"),".wav"))){
       stopFile();String f=path(S("SOUND"));if(sd()&&SD.exists(f)){src=new AudioFileSourceSD(f.c_str());gen=isExt(f,".wav")?(AudioGenerator*)new AudioGeneratorWAV():new AudioGeneratorMP3();if(!gen->begin(src,&out))stopFile();}
       if(o=="sound_playuntildone")while(gen)if(!nap(t,20))return false;}
@@ -263,7 +269,7 @@ void startHats(const char*type,const char*field,const String&val,std::vector<Th*
     start(t);if(out)out->push_back(t);}
 }
 // ---- Craft OS: used when no program is baked into the firmware ----
-bool osMode=false; WebServer web(80); File up; Preferences pref; String got;
+WebServer web(80); File up; Preferences pref; String got;
 bool isExt(String n,const char*e){n.toLowerCase();return n.endsWith(e);}
 // ; . , / work as arrows without holding fn
 char key(){M5Cardputer.update();if(!M5Cardputer.Keyboard.isChange()||!M5Cardputer.Keyboard.isPressed())return 0;
@@ -307,7 +313,12 @@ void upload(bool hotspot){
  if(!hotspot&&WiFi.status()!=WL_CONNECTED){say("Upload","Connect to Wi-Fi first.","Press a key.");waitKey();return;}
  if(hotspot){WiFi.mode(WIFI_AP);WiFi.softAP("CraftOS","craftos123");}
  if(!routes){routes=true;
-  web.on("/",[](){web.send(200,"text/html","<meta name=viewport content='width=device-width'><h2>Craft OS</h2><form method=post action=/up enctype=multipart/form-data><input type=file name=f accept='.ccsp,.mp3,.wav'> <button>Send to Cardputer</button></form>");});
+  web.on("/",[](){String h="<meta charset=utf-8><meta name=viewport content='width=device-width'><style>body{font:16px sans-serif;background:#161a26;color:#fff;max-width:520px;margin:auto;padding:14px}h2{color:#ff821e}div{background:#252b3d;border-radius:12px;padding:12px;margin:8px 0}input{font:inherit;border-radius:8px;border:0;padding:7px;max-width:100%}button{font:inherit;border:0;border-radius:8px;padding:7px 12px;background:#ff821e;margin:4px 4px 0 0}.x{background:#e0454b;color:#fff}</style><h2>Craft OS</h2><div><form method=post action=/up enctype=multipart/form-data><input type=file name=f accept='.ccsp,.mp3,.wav'><button>Upload</button></form></div>";
+    File dir=SD.open("/CraftOS");for(File f=dir.openNextFile();f;f=dir.openNextFile()){String n=f.name();n.replace("&","&amp;");n.replace("'","&#39;");n.replace("<","&lt;");
+      h+="<div><form method=post action=/ren><input type=hidden name=n value='"+n+"'><input name=to value='"+n+"'><button>Rename</button><button class=x formaction=/del onclick=\"return confirm('Delete?')\">Delete</button></form></div>";}
+    web.send(200,"text/html",h);});
+  web.on("/ren",HTTP_POST,[](){String n=web.arg("n"),to=web.arg("to");if(to.length()&&n.indexOf('/')<0&&to.indexOf('/')<0&&!SD.exists("/CraftOS/"+to))SD.rename("/CraftOS/"+n,"/CraftOS/"+to);web.sendHeader("Location","/");web.send(303);});
+  web.on("/del",HTTP_POST,[](){String n=web.arg("n");if(n.indexOf('/')<0)SD.remove("/CraftOS/"+n);web.sendHeader("Location","/");web.send(303);});
   web.on("/up",HTTP_POST,[](){web.sendHeader("Location","/");web.send(303);},[](){HTTPUpload&u=web.upload();
    if(u.status==UPLOAD_FILE_START){SD.mkdir("/CraftOS");up=SD.open("/CraftOS/"+u.filename,FILE_WRITE);}
    else if(u.status==UPLOAD_FILE_WRITE&&up)up.write(u.buf,u.currentSize);
@@ -362,9 +373,9 @@ void setup(){
   J root=osMode?J(doc["run"]):J(doc.as<JsonVariantConst>());
   for(J v:root["variables"].as<JsonArrayConst>()){J x=v["value"];vars[v["name"]|""]=x.is<const char*>()?V(x.as<const char*>()):V(x.as<double>());}
   mons.clear();int row=0;
-  for(J v:root["variables"].as<JsonArrayConst>()){String n=v["name"]|"";J p=root["mon"][String("var:")+n];mons.push_back({n,false,p["x"]|2,p["y"]|(2+row*15),true});row++;}
+  for(J v:root["variables"].as<JsonArrayConst>()){String n=v["name"]|"";J p=root["mon"][String("var:")+n];mons.push_back({n,false,p["x"]|2,p["y"]|(2+row*15),!(p["off"]|false)});row++;}
   row=0;for(J v:root["lists"].as<JsonArrayConst>()){String n=v["name"]|"";for(J e:v["items"].as<JsonArrayConst>())lists[n].push_back(e.is<const char*>()?String(e.as<const char*>()):V(e.as<double>()).str());
-    J p=root["mon"][String("list:")+n];mons.push_back({n,true,p["x"]|150,p["y"]|(2+row*40),true});row++;}
+    J p=root["mon"][String("list:")+n];mons.push_back({n,true,p["x"]|150,p["y"]|(2+row*40),!(p["off"]|false)});row++;}
   int i=0;
   for(J g:root["targets"].as<JsonArrayConst>()){for(J s:g["scripts"].as<JsonArrayConst>())if(!s["hat"].isNull()){Th*t=new Th;t->hat=s["hat"];t->body=s["body"];t->target=i;th.push_back(t);}i++;}
   i=0;for(J g:root["targets"].as<JsonArrayConst>()){Sp s;s.name=g["name"]|"";s.g=g;s.stage=g["stage"]|false;J n=g["init"];
