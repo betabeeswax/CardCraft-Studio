@@ -1,7 +1,7 @@
 # CardCraft Studio
 Scratch-style block coding for the M5Stack Cardputer. Make games and apps in your browser, then run them on their own or with **Craft OS**.
 
-## Studio (`public/index.html`)
+## Studio (`index.html`)
 - Drag-and-drop blocks, sprites, paint and image import
 - Variables and lists as boxes you can drag on the preview
 - Built-in sounds, and Sound blocks that play MP3/WAV from the SD card
